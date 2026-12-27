@@ -1,0 +1,4 @@
+# Leave out local build files: they are big, and Docker compiles its own
+target/
+# Leave out macOS folder settings
+.DS_Store
