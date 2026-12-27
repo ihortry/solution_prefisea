@@ -1,0 +1,10 @@
+# Rust build output
+target/
+
+# Terraform plugins and state (the state can hold secrets)
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# macOS
+.DS_Store
