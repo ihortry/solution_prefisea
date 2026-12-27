@@ -1,0 +1,53 @@
+# The name shown on the GitHub Actions page
+name: Backend CI
+
+# When to run the checks
+on:
+  # For pull requests that change the backend
+  pull_request:
+    # Run only if one of these files changed
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  # And after a push or merge to main that changes the backend
+  push:
+    # Watch only the main branch
+    branches: [main]
+    # Run only if one of these files changed
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+
+# What this pipeline may do
+permissions:
+  # It may read the code, but not change it
+  contents: read
+
+jobs:
+  # Check the Rust code and its Docker image
+  backend:
+    # The name shown in the pull request
+    name: Backend checks
+    # GitHub's Linux machine, which already has Rust and Docker
+    runs-on: ubuntu-latest
+    # Settings shared by all commands in this job
+    defaults:
+      run:
+        # Run the commands inside the backend folder
+        working-directory: backend
+    steps:
+      # Copy the repository to the machine
+      - name: Download the code
+        uses: actions/checkout@v7
+      # Fail if the code is not formatted in the standard Rust style
+      - name: Check formatting
+        run: cargo fmt --check
+      # Look for common mistakes, and treat every warning as an error
+      - name: Lint with Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+      # Run the tests
+      - name: Run tests
+        run: cargo test --locked
+      # Check that the Docker image can be built
+      - name: Build the image
+        run: docker build -t demo-backend .

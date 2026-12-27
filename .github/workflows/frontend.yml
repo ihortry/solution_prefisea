@@ -1,0 +1,50 @@
+# The name shown on the GitHub Actions page
+name: Frontend CI
+
+# When to run the checks
+on:
+  # For pull requests that change the frontend
+  pull_request:
+    # Run only if one of these files changed
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend.yml"
+  # And after a push or merge to main that changes the frontend
+  push:
+    # Watch only the main branch
+    branches: [main]
+    # Run only if one of these files changed
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend.yml"
+
+# What this pipeline may do
+permissions:
+  # It may read the code, but not change it
+  contents: read
+
+jobs:
+  # Check the web page and its Docker image
+  frontend:
+    # The name shown in the pull request
+    name: Frontend checks
+    # GitHub's Linux machine, which already has Node.js and Docker
+    runs-on: ubuntu-latest
+    # Settings shared by all commands in this job
+    defaults:
+      run:
+        # Run the commands inside the frontend folder
+        working-directory: frontend
+    steps:
+      # Copy the repository to the machine
+      - name: Download the code
+        uses: actions/checkout@v7
+      # Fail if HTML or JavaScript is badly formatted or has a syntax error
+      - name: Check formatting
+        run: npx --yes prettier@3.10.3 --check .
+      # Check that the Docker image can be built
+      - name: Build the image
+        run: docker build -t demo-frontend .
+      # Check the Nginx settings; the fake "backend" address is only for this check
+      - name: Check the Nginx settings
+        run: docker run --rm --add-host backend:127.0.0.1 demo-frontend nginx -t
