@@ -2,6 +2,10 @@
 
 A small website that runs on Kubernetes in AWS. When code is pushed to `main`, the new version goes online by itself.
 
+**Website:** http://demo-2043037183.eu-central-1.elb.amazonaws.com
+
+The address works only while the project is running on AWS. It changes if the load balancer is created again.
+
 ## How a visitor reaches the app
 
 ```mermaid
