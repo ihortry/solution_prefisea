@@ -1,0 +1,8 @@
+# Where the images are stored
+registry: local
+# Which version of the images to run
+tag: dev
+# How many copies of each app to run
+replicas: 2
+# The port that every node opens for visitors
+nodePort: 30080

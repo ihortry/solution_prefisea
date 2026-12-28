@@ -1,0 +1,13 @@
+# A Service gives the pods one name that never changes
+apiVersion: v1
+kind: Service
+metadata:
+  # Nginx uses this name: http://backend:3000
+  name: backend
+spec:
+  # Send requests to pods with this label
+  selector:
+    app: backend
+  ports:
+    # The port the backend listens on
+    - port: 3000

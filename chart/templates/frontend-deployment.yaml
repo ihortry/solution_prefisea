@@ -1,0 +1,35 @@
+# A Deployment keeps the chosen number of copies running
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # The name of this Deployment
+  name: frontend
+spec:
+  # How many copies to run
+  replicas: {{ .Values.replicas }}
+  # This Deployment manages pods with this label
+  selector:
+    matchLabels:
+      app: frontend
+  # The recipe for each pod
+  template:
+    metadata:
+      # The label that the selector and the Service look for
+      labels:
+        app: frontend
+    spec:
+      containers:
+        # The name of the container
+        - name: frontend
+          # Helm fills in the registry and the tag
+          image: "{{ .Values.registry }}/demo-frontend:{{ .Values.tag }}"
+          # Send no visitors until this address answers
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+          # Reserve a little processor time and memory for each copy
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
