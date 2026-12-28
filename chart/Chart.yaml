@@ -1,0 +1,8 @@
+# The version of the Helm chart format
+apiVersion: v2
+# The name of our chart
+name: demo
+# A short description for people
+description: The frontend and the backend of the demo app
+# The version of this chart
+version: 0.1.0
