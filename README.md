@@ -1,6 +1,6 @@
 # solution_prefisea
 
-A small website that runs on Kubernetes in AWS. When code is pushed to `main`, the new version goes online by itself.
+A small website that runs on Kubernetes in AWS. When the code of the apps or the Helm chart changes on `main`, the new version goes online by itself.
 
 **Website:** http://demo-2043037183.eu-central-1.elb.amazonaws.com
 
@@ -44,7 +44,11 @@ A deploy starts when `backend/`, `frontend/` or `chart/` changes.
 
 You need Terraform, the AWS CLI, `kubectl` and the GitHub CLI (`gh`). Log in to AWS and GitHub first.
 
-The AWS account must already have GitHub as an OIDC identity provider. To use another repository, change its name and ID numbers in `terraform/github.tf`.
+The AWS account must already have GitHub as an OIDC identity provider. To use another repository, change its name and ID numbers in `terraform/github.tf`. That repository must also use GitHub's immutable OIDC subject, which adds the ID numbers to the login. To check, run this command and look for `"use_immutable_subject":true`:
+
+```bash
+gh api repos/OWNER/REPO/actions/oidc/customization/sub
+```
 
 **This costs about $0.21 per hour before tax, until you delete it.**
 
