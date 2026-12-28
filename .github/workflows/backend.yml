@@ -9,14 +9,8 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/backend.yml"
-  # And after a push or merge to main that changes the backend
-  push:
-    # Watch only the main branch
-    branches: [main]
-    # Run only if one of these files changed
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend.yml"
+  # Let deploy.yml run these checks before it deploys
+  workflow_call:
 
 # What this pipeline may do
 permissions:
