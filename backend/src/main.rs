@@ -3,7 +3,7 @@ use tokio::net::TcpListener;
 
 // run every time someione opens /api/hello
 async fn hello() -> &'static str {
-    "Hello from the Rust backend, version 1"
+    "Hello from the Rust backend, version 5"
 }
 
 #[tokio::main]
