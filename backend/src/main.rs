@@ -3,8 +3,7 @@ use tokio::net::TcpListener;
 
 // Runs every time someone opens /api/hello
 async fn hello() -> &'static str {
-    // The version number helps us see each new deploy
-    "Hello from the Rust backend, version 2"
+    "Hello from the Rust backend, version 5"
 }
 
 #[tokio::main]
