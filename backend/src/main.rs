@@ -1,14 +1,14 @@
-use axum::{routing::get, Router};
+use axum::{Router, routing::get};
 use tokio::net::TcpListener;
 
-// run every time someione opens /api/hello
+// Runs every time someone opens /api/hello
 async fn hello() -> &'static str {
     "Hello from the Rust backend, version 5"
 }
 
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
-    // connect the address /api/hello to the function abouve
+    // connect the address /api/hello to the function above
     let router = Router::new();
     let app = router.route("/api/hello", get(hello));
 
@@ -18,4 +18,20 @@ async fn main() -> std::io::Result<()> {
     println!("Listening on port 3000");
     axum::serve(listener, app).await?;
     Ok(())
+}
+
+// Compile this part only when running tests
+#[cfg(test)]
+mod tests {
+    // Use the functions from the code above
+    use super::*;
+
+    // Check that the backend greets the visitor
+    #[tokio::test]
+    async fn hello_greets_the_visitor() {
+        // Ask for the greeting
+        let answer = hello().await;
+        // The test fails if the answer does not start with "Hello"
+        assert!(answer.starts_with("Hello"));
+    }
 }

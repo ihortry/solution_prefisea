@@ -1,0 +1,97 @@
+# The name shown on the GitHub Actions page
+name: Deploy
+
+# When to deploy
+on:
+  # After a push or merge to main
+  push:
+    # Watch only the main branch
+    branches: [main]
+    # Run only if the apps or the Helm chart changed
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "chart/**"
+  # Also add a "Run workflow" button on GitHub, for the first deploy
+  workflow_dispatch:
+
+# What this pipeline may do
+permissions:
+  # It may read the code, but not change it
+  contents: read
+
+# Never run two deploys at the same time
+concurrency: deploy
+
+jobs:
+  # Step 1: run the same checks as in pull requests
+  backend:
+    # The name shown on GitHub
+    name: Backend
+    # Reuse the backend checks
+    uses: ./.github/workflows/backend.yml
+  frontend:
+    # The name shown on GitHub
+    name: Frontend
+    # Reuse the frontend checks
+    uses: ./.github/workflows/frontend.yml
+
+  # Step 2: put the new version online
+  deploy:
+    # The name shown on GitHub
+    name: Deploy to AWS
+    # Start only if both checks pass
+    needs: [backend, frontend]
+    # Deploy only from main, and skip while the AWS role is not set in GitHub
+    if: github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+    # GitHub's Linux machine, which already has Docker, Helm and the AWS tools
+    runs-on: ubuntu-latest
+    permissions:
+      # It may read the code
+      contents: read
+      # It may ask GitHub for a short login to AWS
+      id-token: write
+    # Values shared by all steps in this job
+    env:
+      # Name the version after the commit, so every version is different
+      TAG: ${{ github.sha }}
+    steps:
+      # Copy the repository to the machine
+      - name: Download the code
+        uses: actions/checkout@v7
+      # Log in to AWS with the role from terraform/github.tf, without a password
+      - name: Log in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          # Which role to use
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          # Our AWS region, Frankfurt
+          aws-region: eu-central-1
+      # Let Docker upload images to AWS
+      - name: Log in to the image storage
+        # A name for this step, so later steps can read the storage address
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      # Build both images and upload them
+      - name: Build and upload the images
+        env:
+          # The address of the image storage
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          # Build the backend image
+          docker build -t "$REGISTRY/demo-backend:$TAG" backend
+          # Build the frontend image
+          docker build -t "$REGISTRY/demo-frontend:$TAG" frontend
+          # Upload the backend image
+          docker push "$REGISTRY/demo-backend:$TAG"
+          # Upload the frontend image
+          docker push "$REGISTRY/demo-frontend:$TAG"
+      # Tell Helm where our cluster is
+      - name: Connect to the cluster
+        run: aws eks update-kubeconfig --name demo
+      # Put the new version online, and fail if it is not ready in 5 minutes
+      - name: Deploy with Helm
+        env:
+          # The address of the image storage
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: helm upgrade --install demo chart --namespace demo --set "registry=$REGISTRY" --set "tag=$TAG" --wait --timeout 5m

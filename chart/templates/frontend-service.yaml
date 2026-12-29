@@ -1,0 +1,19 @@
+# A Service gives the pods one name that never changes
+apiVersion: v1
+kind: Service
+metadata:
+  # The name of this Service
+  name: frontend
+spec:
+  # Also open a port on every node, for the load balancer
+  type: NodePort
+  # Send requests to pods with this label
+  selector:
+    app: frontend
+  ports:
+    # The Service's own port inside the cluster
+    - port: 80
+      # The port Nginx listens on
+      targetPort: 8080
+      # The port on every node
+      nodePort: {{ .Values.nodePort }}
