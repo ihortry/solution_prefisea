@@ -2,9 +2,7 @@
 
 A small website that runs on Kubernetes in AWS. When the code of the apps or the Helm chart changes on `main`, the new version goes online by itself.
 
-**Website:** http://demo-2043037183.eu-central-1.elb.amazonaws.com
-
-The address works only while the project is running on AWS. It changes if the load balancer is created again.
+**Website:** offline since 29 December 2026. I deleted everything on AWS to stop the costs. To put it online again, follow [How to run it](#how-to-run-it). It will get a new address.
 
 ## How a visitor reaches the app
 
